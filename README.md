@@ -6,7 +6,7 @@ This repository is part of my MSc term project for Principles of Machine Learnin
 
 ## Setup
 
-Python 3.11 or newer.
+Python 3.12 or newer.
 
     pip install -r requirements.txt
 
