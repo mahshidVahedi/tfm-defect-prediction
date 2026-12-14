@@ -39,6 +39,9 @@ def make_model(name, seed=0, loc_index=10):
         return XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=4,
                              subsample=0.8, colsample_bytree=0.8, eval_metric="logloss",
                              n_jobs=-1, random_state=seed, verbosity=0)
+    if name in ("RF-tuned", "XGB-tuned"):
+        from sdp.tuning import OptunaTuned
+        return OptunaTuned(base=name.split("-")[0], n_trials=30, inner_folds=3, seed=seed)
     if name == "ManualUp":
         return ManualUp(loc_index)
     if name == "TabPFNv2":

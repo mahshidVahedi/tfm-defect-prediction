@@ -6,3 +6,4 @@ xgboost==3.4.1
 tabpfn==10.2.0
 tabicl==2.2.0
 pytest==8.4.2
+optuna==5.1.0
