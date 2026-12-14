@@ -19,6 +19,7 @@ TabPFN and TabICL download their weights from Hugging Face on first use, and Tab
     sdp/metrics.py           AUC, MCC, F1, Brier, Popt, Recall@20% LOC
     sdp/models.py            LR, RF, XGB, ManualUp, TabPFN v2, TabICL
     run_experiments.py       runs the experiments, writes results/<setting>_<model>.csv
+    colab_tfm.ipynb          runs TabPFN v2 and TabICL on a Colab GPU
     scripts/describe_data.py per-release statistics (release_stats.csv)
     scripts/summarize.py     mean metrics and paired Wilcoxon tests
     tests/                   unit tests for the metrics
