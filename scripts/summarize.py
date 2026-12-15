@@ -11,6 +11,12 @@ for setting, key in [("cv", "test"), ("wp", "release")]:
     if not files:
         continue
     df = pd.concat(pd.read_csv(f) for f in files)
+    if setting == "wp":
+    # tuned models were run on fewer folds; compare all models on the folds they share
+        n_models = df["model"].nunique()
+        shared = df.groupby(["release", "fold"])["model"].transform("nunique") == n_models
+        df = df[shared]
+        print(f"\n(wp: using {df['fold'].nunique()} folds per release shared by all models)")
     # average seeds/folds first, so every pair or release counts once
     per_unit = df.groupby(["model", key])[METRICS].mean()
     print(f"\n== {setting}: mean over {per_unit.reset_index()[key].nunique()} {'pairs' if setting == 'cv' else 'releases'}")
