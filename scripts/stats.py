@@ -11,7 +11,7 @@ OUT.mkdir(exist_ok=True)
 MODELS = ["LR", "RF-tuned", "XGB-tuned", "TabPFNv2", "TabICL", "ManualUp"]
 METRICS = {"auc": True, "mcc": True, "brier": False, "popt": True, "recall20": True}  # True = higher is better
 EFFORT_ONLY = {"popt", "recall20"}  # the only metrics where ManualUp is meaningful
-EXTREME = {"xalan-2.7", "log4j-1.2"}  # releases with >90% defective classes
+EXTREME = {"xalan-2.7", "log4j-1.2"}  # releases with >90% defective classes (same as sdp.data)
 Q05 = {2: 1.960, 3: 2.343, 4: 2.569, 5: 2.728, 6: 2.850, 7: 2.949, 8: 3.031, 9: 3.102, 10: 3.164}
 
 
@@ -25,7 +25,7 @@ def load(setting):
 
 
 def per_unit(df, setting, metric):
-    key = "test" if setting == "cv" else "release"
+    key = "release" if setting == "wp" else "test"
     return df.groupby([key, "model"])[metric].mean().unstack("model")
 
 
@@ -118,6 +118,13 @@ if __name__ == "__main__":
         print(f"\n===== {name}: mean ranks (1 = best)")
         show_ranks(r)
         print(f"\n----- {name}: pairwise Wilcoxon, Holm-corrected (* = p_holm < 0.05)")
+        show_pairs(p)
+
+    if (RES / "cp_LR.csv").exists():
+        r, p = analyse(load("cp"), "cp")
+        print("\n===== CROSS-PROJECT: mean ranks (1 = best)")
+        show_ranks(r)
+        print("\n----- CROSS-PROJECT: pairwise Wilcoxon, Holm-corrected")
         show_pairs(p)
 
     t, tests = auc_drop(wp, cv)

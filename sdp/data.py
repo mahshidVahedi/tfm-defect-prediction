@@ -46,3 +46,18 @@ def all_releases() -> list:
 
 def xy(d: pd.DataFrame):
     return d[FEATURES].to_numpy(dtype=float), d["y"].to_numpy(), d["loc"].to_numpy(dtype=float), d["bug"].to_numpy()
+
+
+# releases with more than 90% defective classes; left out of the cross-project setting
+EXTREME = {"xalan-2.7", "log4j-1.2"}
+
+
+def cross_project_splits() -> list:
+    """Leave-one-project-out. Each project is represented by its latest release
+    (skipping the extreme ones); the target is tested on that release and the
+    model is trained on the pooled releases of the other ten projects."""
+    latest = {}
+    for proj, vers in releases_by_project().items():
+        ok = [v for v in vers if f"{proj}-{v}" not in EXTREME]
+        latest[proj] = f"{proj}-{ok[-1]}"
+    return [(rel, [r for p, r in latest.items() if p != proj]) for proj, rel in latest.items()]

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import RepeatedStratifiedKFold
 
-from sdp.data import load_release, cross_version_pairs, all_releases, xy, FEATURES
+from sdp.data import load_release, cross_version_pairs, cross_project_splits, all_releases, xy, FEATURES
 from sdp.metrics import all_metrics
 from sdp.models import make_model
 
@@ -33,6 +33,21 @@ def run_cv(name, seeds):
             rows.append({"train": train, "test": test, "seed": s, "model": name,
                          "sec": sec, **all_metrics(yte, p, loc)})
         print(f"  cv {name} {train}->{test} auc={rows[-1]['auc']:.3f} popt={rows[-1]['popt']:.3f}", flush=True)
+    return pd.DataFrame(rows)
+
+
+def run_cp(name, seeds):
+    rows = []
+    for target, sources in cross_project_splits():
+        parts = [xy(load_release(r)) for r in sources]
+        Xtr = np.vstack([p[0] for p in parts])
+        ytr = np.concatenate([p[1] for p in parts])
+        Xte, yte, loc, _ = xy(load_release(target))
+        for s in ([0] if name in DETERMINISTIC else seeds):
+            p, sec = fit_predict(name, s, Xtr, ytr, Xte)
+            rows.append({"test": target, "n_train": len(ytr), "seed": s, "model": name,
+                         "sec": sec, **all_metrics(yte, p, loc)})
+        print(f"  cp {name} ->{target} auc={rows[-1]['auc']:.3f} popt={rows[-1]['popt']:.3f}", flush=True)
     return pd.DataFrame(rows)
 
 
@@ -65,5 +80,10 @@ if __name__ == "__main__":
                 print(f"skip {f.name}")
                 continue
             print(f"== {setting} {name}")
-            df = run_cv(name, list(range(a.seeds))) if setting == "cv" else run_wp(name, a.wp_repeats)
+            if setting == "cv":
+                df = run_cv(name, list(range(a.seeds)))
+            elif setting == "cp":
+                df = run_cp(name, list(range(a.seeds)))
+            else:
+                df = run_wp(name, a.wp_repeats)
             df.to_csv(f, index=False)
